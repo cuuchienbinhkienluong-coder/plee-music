@@ -1,4 +1,4 @@
-Logs
+# Logs
 logs
 *.log
 npm-debug.log*
@@ -6,10 +6,17 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
+a1.log
 
+# Dependencies
 node_modules
+.pnp
+.pnp.js
+
+# Build & output
 dist
 dist-ssr
+build
 *.local
 
 # Editor directories and files
@@ -22,8 +29,26 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-.vite-source-tags.js
 
-# The Android signing key stays off GitHub: the workflow takes it from the repository's secrets.
-android/keystore.properties
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Vercel
+.vercel
+
+# Capacitor & Android
+android/app/build/
+android/build/
+android/.gradle/
+android/captures/
+android/local.properties
+*.apk
+*.aab
+*.keystore
 *.jks
+
+# Testing / Coverage
+coverage
+*.lcov
