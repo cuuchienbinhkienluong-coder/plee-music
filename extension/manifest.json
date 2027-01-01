@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Plee Bridge",
+  "version": "1.1.0",
+  "description": "Lets Plee Music ask for videos and search for pictures from your own browser: videos play in Pleetube's own player with all of its tools, and Pleeterest searches the whole of Pinterest.",
+  "icons": { "48": "icon48.png", "128": "icon128.png" },
+  "permissions": ["declarativeNetRequestWithHostAccess"],
+  "host_permissions": ["https://www.youtube.com/*", "https://*.googlevideo.com/*", "https://www.pinterest.com/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [{ "matches": ["https://xojnek.vercel.app/*"], "js": ["bridge.js"], "run_at": "document_start", "all_frames": true }]
+}

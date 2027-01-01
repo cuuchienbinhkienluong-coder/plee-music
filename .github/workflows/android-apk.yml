@@ -1,0 +1,113 @@
+# Builds the Android app on GitHub.
+#
+# It runs when a version tag (v3.20.0, say) is pushed, and from the Actions tab ("Run workflow").
+# The APK is attached to the run as an artifact; for a tag it is also published as a GitHub Release.
+#
+# Set these under Settings → Secrets and variables → Actions:
+#   Variables  VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, VITE_GOOGLE_CLIENT_ID, VITE_GOOGLE_AUTH_PROXY
+#              (the same values the website is built with)
+#   Secrets    KEYSTORE_BASE64     the signing key, as text:  base64 -w0 android/plee-release.jks
+#              KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD
+# Every release has to be signed with the same key, or phones refuse it as an update. Without the four secrets a
+# debug APK is built instead: it installs, but not over a release that is already on the phone.
+name: Android APK
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+      VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
+      VITE_GOOGLE_AUTH_PROXY: ${{ vars.VITE_GOOGLE_AUTH_PROXY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build the website
+        run: |
+          npm ci
+          npm run build
+
+      - name: Put the website into the Android project
+        run: |
+          if [ ! -d android ]; then npx cap add android; fi
+          npx cap sync android
+
+      - name: Signing key
+        id: key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > android/plee-release.jks
+            printf 'storeFile=plee-release.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/keystore.properties
+            echo "kind=release" >> "$GITHUB_OUTPUT"
+          else
+            echo "kind=debug" >> "$GITHUB_OUTPUT"
+            echo "::warning::No signing key in the repository's secrets: building a debug APK."
+          fi
+
+      - name: Build the APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          if [ "${{ steps.key.outputs.kind }}" = "release" ]; then ./gradlew --no-daemon assembleRelease; else ./gradlew --no-daemon assembleDebug; fi
+
+      - name: Name and check the APK
+        id: out
+        run: |
+          KIND=${{ steps.key.outputs.kind }}
+          VERSION=$(grep -oP 'versionName "\K[^"]+' android/app/build.gradle)
+          SRC=$(ls android/app/build/outputs/apk/$KIND/*.apk | head -1)
+          OUT="plee-music-$VERSION${KIND/release/}.apk"; OUT="${OUT/debug.apk/-debug.apk}"
+          cp "$SRC" "$OUT"
+          sha256sum "$OUT" | tee "$OUT.sha256"
+          echo "file=$OUT" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.out.outputs.file }}
+          path: |
+            ${{ steps.out.outputs.file }}
+            ${{ steps.out.outputs.file }}.sha256
+
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Plee Music ${{ steps.out.outputs.version }}
+          generate_release_notes: true
+          files: |
+            ${{ steps.out.outputs.file }}
+            ${{ steps.out.outputs.file }}.sha256

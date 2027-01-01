@@ -1,0 +1,942 @@
+/* Player styles (see PlayerStyles.tsx). Each is drawn inside .ps, which fills the room the player gives it. */
+.ps {
+  container-type: size;
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: #fff;
+}
+.ps-fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ps-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.35), transparent 22%, transparent 42%, rgb(0 0 0 / 0.82));
+}
+.ps-close {
+  position: absolute;
+  left: 50%;
+  top: max(0.6rem, env(safe-area-inset-top));
+  z-index: 3;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  transform: translateX(-50%);
+  border-radius: 99px;
+  filter: drop-shadow(0 1px 6px rgb(0 0 0 / 0.5));
+}
+.ps-close.\!static {
+  transform: none;
+  filter: none;
+}
+.ps-stack {
+  position: absolute;
+  right: 0.9rem;
+  bottom: 9.5rem;
+  z-index: 2;
+  display: grid;
+  gap: 0.55rem;
+}
+.ps-round {
+  display: grid;
+  width: 2.6rem;
+  height: 2.6rem;
+  place-items: center;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.16);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  transition: transform 0.15s, background 0.2s;
+}
+.ps-round:active {
+  transform: scale(0.9);
+}
+.ps-foot {
+  position: absolute;
+  inset: auto 1.1rem 1rem;
+  z-index: 2;
+}
+/* The line being sung, word by word */
+/* (The typeface of these lines, and how the words fill, is Apple Music's: see "A line of lyrics" in index.css.) */
+.ps-words {
+  font-size: 1.9rem;
+  line-height: 1.16;
+  text-wrap: balance;
+}
+/* How far the song is, down the left edge */
+.ps-edge {
+  position: absolute;
+  left: 0.45rem;
+  top: 12%;
+  z-index: 2;
+  width: 3px;
+  height: 30%;
+  overflow: hidden;
+  border-radius: 9px;
+  background: rgb(255 255 255 / 0.22);
+  pointer-events: none;
+}
+.ps-edge i {
+  display: block;
+  width: 100%;
+  border-radius: 9px;
+  background: #fff;
+  transition: height 0.5s linear;
+}
+.ps-e {
+  display: inline-grid;
+  flex: none;
+  min-width: 1.05rem;
+  height: 0.95rem;
+  place-items: center;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.28);
+  font: 800 0.58rem/1 inherit;
+}
+
+/* Timeline and Lyrics stage */
+.ps-timeline {
+  background: color-mix(in srgb, var(--art-1, #6f7565) 34%, #3d4038);
+}
+.tl-top {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 4.1rem 1.25rem 0.1rem;
+  background: color-mix(in srgb, var(--art-1, #6f7565) 30%, #8f927f);
+  transition: min-height 0.5s linear;
+}
+.ps-stage .tl-top {
+  padding-top: 3.2rem;
+}
+.tl-head {
+  position: absolute;
+  inset: max(0.8rem, env(safe-area-inset-top)) 1rem auto;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.ps-clock {
+  font: 800 3.6rem/1.04 var(--font-display, inherit);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.ps-dot {
+  display: grid;
+  width: 2.1rem;
+  height: 2.1rem;
+  flex: none;
+  place-items: center;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.22);
+  transition: transform 0.15s;
+}
+.ps-dot:active {
+  transform: scale(0.9);
+}
+
+/* Full video */
+.ps-fullvideo {
+  background: #000;
+  cursor: pointer;
+}
+.fv-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* (A picture is otherwise never wider than what holds it; on its side, this one has to be.) */
+  max-width: none;
+  object-fit: cover;
+}
+/* On a screen held upright the picture is laid on its side, as a film is. */
+@supports (width: 1cqh) {
+  @container (orientation: portrait) {
+    .fv-img {
+      inset: auto;
+      left: 50%;
+      top: 50%;
+      width: 100cqh;
+      height: 100cqw;
+      transform: translate(-50%, -50%) rotate(90deg);
+    }
+  }
+}
+.fv-ui {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.15) 30%, rgb(0 0 0 / 0.15) 50%, rgb(0 0 0 / 0.82));
+  cursor: default;
+  transition: opacity 0.3s;
+}
+.fv-ui[data-hidden="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+.fv-mid {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 2px 10px rgb(0 0 0 / 0.55));
+}
+.fv-hint {
+  position: absolute;
+  inset: auto 0 1rem;
+  text-align: center;
+  font: 700 0.72rem/1 inherit;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.6);
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.7);
+  pointer-events: none;
+  animation: fv-hint 4s ease 1.2s forwards;
+}
+@keyframes fv-hint {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Bedside */
+.ps-bedside {
+  display: flex;
+  flex-direction: column;
+  background: #000;
+}
+.bed-top {
+  position: relative;
+  flex: none;
+  height: 40%;
+  min-height: 13.5rem;
+  overflow: hidden;
+}
+.bed-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.25), rgb(0 0 0 / 0.1) 30%, rgb(0 0 0 / 0.92));
+}
+.bed-clock {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.bed-date {
+  margin-bottom: 0.4rem;
+  font: 700 0.95rem/1 inherit;
+  color: rgb(255 255 255 / 0.85);
+}
+.bed-figs {
+  font: 900 min(6.4rem, 21cqh) / 1 var(--font-display, inherit);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+/* On a wide screen the hours and minutes stand side by side. */
+@container (orientation: landscape) {
+  .ps-bedside {
+    flex-direction: row;
+  }
+  .bed-top {
+    width: 44%;
+    height: 100%;
+  }
+  .bed-clock {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 0 1.2rem;
+  }
+  .bed-date {
+    flex: 0 0 100%;
+    text-align: center;
+  }
+}
+
+/* iPod */
+.ps-ipod {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: linear-gradient(180deg, #efefef, #d9d9d9);
+  color: #111;
+}
+.ipod-screen {
+  width: 84%;
+  margin-top: 0.5rem;
+  overflow: hidden;
+  border: 2px solid #6d6d6d;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: inset 0 1px 4px rgb(0 0 0 / 0.25);
+}
+.ipod-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.15rem 0.5rem;
+  background: linear-gradient(#f6f6f6, #cfcfcf);
+  border-bottom: 1px solid #9a9a9a;
+  font: 700 0.68rem/1.4 inherit;
+}
+.ipod-batt {
+  width: 1.1rem;
+  height: 0.5rem;
+  border: 1px solid #555;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #58c95a 70%, transparent 70%);
+}
+.ipod-art {
+  width: 34%;
+  aspect-ratio: 1;
+  flex: none;
+  object-fit: cover;
+  background: #ddd;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+}
+.ipod-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.6rem 0.55rem;
+  font: 600 0.62rem/1 ui-monospace, monospace;
+}
+.ipod-bar {
+  display: block;
+  height: 0.55rem;
+  flex: 1;
+  overflow: hidden;
+  border: 1px solid #8a8a8a;
+  border-radius: 2px;
+  background: #e9e9e9;
+}
+.ipod-bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(#8ec1f5, #3f8fe0);
+}
+.ipod-wheel {
+  position: relative;
+  width: 64%;
+  max-width: 17rem;
+  aspect-ratio: 1;
+  margin: auto 0;
+  border-radius: 50%;
+  background: #fbfbfb;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.18), inset 0 0 0 1px rgb(0 0 0 / 0.05);
+  touch-action: none;
+  cursor: grab;
+}
+.ipod-key {
+  position: absolute;
+  padding: 0.5rem;
+  font: 800 0.62rem/1 inherit;
+  letter-spacing: 0.08em;
+  color: #a9a9a9;
+}
+.ipod-centre {
+  position: absolute;
+  inset: 31%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #e4e4e4, #d2d2d2);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.12);
+}
+
+/* Poster, and Flagship drawn small: the cover melts into its own colour */
+.ps-poster,
+.ps-flagship {
+  background: color-mix(in srgb, var(--art-1, #6b5a48) 42%, #1b1815);
+}
+.poster-img {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  aspect-ratio: 1;
+  max-height: 68%;
+  object-fit: cover;
+  -webkit-mask-image: linear-gradient(#000 58%, transparent);
+  mask-image: linear-gradient(#000 58%, transparent);
+}
+.flag-cover {
+  position: absolute;
+  left: 50%;
+  top: 2.2rem;
+  width: 84%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border-radius: 18px;
+  object-fit: cover;
+  box-shadow: 0 18px 44px rgb(0 0 0 / 0.5);
+}
+
+/* Turntable */
+.ps-turntable {
+  background: #17191a;
+}
+.tt-wash {
+  position: absolute;
+  inset: -20%;
+  width: 140%;
+  max-width: none;
+  height: 140%;
+  object-fit: cover;
+  filter: blur(46px) brightness(0.5) saturate(1.2);
+}
+.tt-disc {
+  position: absolute;
+  left: -28%;
+  top: 1.5%;
+  width: 118%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, #0c0c0c 0 2px, #1b1b1b 2px 3px), #111;
+  box-shadow: 0 22px 60px rgb(0 0 0 / 0.6), inset 0 0 0 2px #2a2a2a;
+  animation: tt-spin 4.2s linear infinite;
+  animation-play-state: paused;
+}
+.tt-disc[data-spin="true"] {
+  animation-play-state: running;
+}
+/* The record's face is the cover, with the grooves showing through it towards the rim. */
+.tt-disc img {
+  position: absolute;
+  inset: 13%;
+  width: 74%;
+  height: 74%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.tt-disc::after {
+  content: "";
+  position: absolute;
+  inset: 13%;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, transparent 0 3px, rgb(0 0 0 / 0.16) 3px 4px);
+  -webkit-mask-image: radial-gradient(circle, transparent 46%, #000 70%);
+  mask-image: radial-gradient(circle, transparent 46%, #000 70%);
+}
+.tt-disc i {
+  position: absolute;
+  inset: 48.6%;
+  z-index: 1;
+  border-radius: 50%;
+  background: #d8d8d8;
+  box-shadow: 0 0 0 2px #111;
+}
+@keyframes tt-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.tt-arm {
+  position: absolute;
+  right: 7%;
+  top: 2.5%;
+  z-index: 1;
+  width: 5%;
+  height: 50%;
+  transform-origin: 50% 7%;
+  transition: transform 0.7s ease;
+}
+.tt-arm::before {
+  content: "";
+  position: absolute;
+  left: -90%;
+  top: 0;
+  width: 280%;
+  aspect-ratio: 1;
+  border-radius: 28%;
+  background: linear-gradient(160deg, #3a3a3a, #161616);
+  box-shadow: 0 3px 8px rgb(0 0 0 / 0.5);
+}
+.tt-arm i {
+  position: absolute;
+  left: 40%;
+  top: 8%;
+  width: 20%;
+  height: 84%;
+  border-radius: 9px;
+  background: linear-gradient(90deg, #9a9a9a, #e2e2e2, #9a9a9a);
+}
+.tt-arm::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 12%;
+  border-radius: 4px;
+  background: #1c1c1c;
+  transform: rotate(16deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tt-disc {
+    animation: none;
+  }
+}
+
+/* Spotify */
+.ps-spotify {
+  display: flex;
+  flex-direction: column;
+  padding: max(0.5rem, env(safe-area-inset-top)) 1.5rem 0.6rem;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--art-1, #7a4a3a) 62%, #121212) 0%, #121212 78%);
+  font-family: "Figtree", "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+.sp-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline: -0.6rem;
+}
+.sp-cover {
+  container-type: size;
+  display: grid;
+  flex: 1 1 0;
+  min-height: 0;
+  place-items: center;
+  margin-block: 0.9rem;
+}
+/* As large a square as the room there is allows. */
+.sp-cover img {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  max-width: none;
+  border-radius: 8px;
+  object-fit: cover;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.5);
+}
+.sp-meta {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.9rem;
+}
+.sp-like {
+  display: grid;
+  width: 1.7rem;
+  height: 1.7rem;
+  flex: none;
+  place-items: center;
+  border: 2px solid #b3b3b3;
+  border-radius: 99px;
+  color: #b3b3b3;
+  transition: transform 0.15s;
+}
+.sp-like:active {
+  transform: scale(0.88);
+}
+.sp-like[data-on="true"] {
+  border-color: #1ed760;
+  background: #1ed760;
+  color: #000;
+}
+.sp-bar {
+  flex: none;
+  margin-top: 0.9rem;
+}
+.sp-bar input[type="range"].bar::-webkit-slider-runnable-track {
+  height: 4px;
+}
+.sp-bar input[type="range"].bar::-moz-range-track {
+  height: 4px;
+}
+.sp-ctl {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0.35rem -0.4rem 0;
+}
+.sp-small {
+  position: relative;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  color: #fff;
+}
+.sp-small[data-on="true"] {
+  color: #1ed760;
+}
+/* Spotify's own mark for "on": a small dot under the button. */
+.sp-small[data-on="true"]::after {
+  content: "";
+  position: absolute;
+  bottom: 0.15rem;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: #1ed760;
+}
+.sp-play {
+  display: grid;
+  width: 4rem;
+  height: 4rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  color: #000;
+  transition: transform 0.15s;
+}
+.sp-play:active {
+  transform: scale(0.94);
+}
+.sp-lyrics {
+  flex: none;
+  margin-top: 0.8rem;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--art-1, #7a4a3a) 55%, #3a3a3a);
+  padding: 0.8rem 1rem 0.9rem;
+  text-align: left;
+}
+.sp-lyric-line {
+  font: 800 1.15rem/1.25 inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Apple Music */
+.ps-apple {
+  display: flex;
+  flex-direction: column;
+  background: #1c1c1e;
+  font-family: -apple-system, "SF Pro Display", "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+.am-wash {
+  position: absolute;
+  inset: -25%;
+  width: 150%;
+  max-width: none;
+  height: 150%;
+  object-fit: cover;
+  filter: blur(60px) saturate(1.6) brightness(0.62);
+  animation: am-drift 26s ease-in-out infinite alternate;
+}
+@keyframes am-drift {
+  to {
+    transform: rotate(14deg) scale(1.12);
+  }
+}
+.am-grab {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  width: 100%;
+  height: 1.9rem;
+  flex: none;
+  place-items: center;
+  margin-top: max(0.2rem, env(safe-area-inset-top));
+}
+.am-grab i {
+  width: 2.4rem;
+  height: 5px;
+  border-radius: 9px;
+  background: rgb(255 255 255 / 0.4);
+}
+.am-cover {
+  container-type: size;
+  position: relative;
+  display: grid;
+  flex: 1 1 0;
+  min-height: 0;
+  place-items: center;
+  margin: 0.6rem 1.7rem 1rem;
+}
+.am-cover img {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  max-width: none;
+  border-radius: 14px;
+  object-fit: cover;
+  box-shadow: 0 24px 54px rgb(0 0 0 / 0.45);
+  transition: scale 0.55s cubic-bezier(0.3, 1.45, 0.5, 1), box-shadow 0.45s ease;
+}
+/* Paused, the cover draws back, as it does there. */
+.am-cover[data-paused="true"] img {
+  scale: 0.8;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.35);
+  transition: scale 0.4s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.4s ease;
+}
+.am-body {
+  position: relative;
+  display: grid;
+  flex: none;
+  gap: 1rem;
+  padding: 0 1.7rem 0.8rem;
+}
+.am-chip {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.16);
+}
+.am-bar input[type="range"].bar::-webkit-slider-runnable-track {
+  height: 7px;
+}
+.am-bar input[type="range"].bar::-moz-range-track {
+  height: 7px;
+}
+.am-bar input[type="range"].bar::-webkit-slider-thumb {
+  opacity: 0;
+}
+.am-bar input[type="range"].bar::-moz-range-thumb {
+  opacity: 0;
+}
+.am-key {
+  padding: 0.25rem;
+  border-radius: 50%;
+  transition: transform 0.12s, background 0.2s;
+}
+.am-key:active {
+  transform: scale(0.86);
+  background: rgb(255 255 255 / 0.14);
+}
+.am-vol {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.am-vol input {
+  flex: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .am-wash {
+    animation: none;
+  }
+}
+
+/* The chooser */
+.styles-picker {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+  color: #fff;
+}
+.styles-rail {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+  align-items: center;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+}
+.styles-card {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  border-radius: 26px;
+  scroll-snap-align: center;
+  opacity: 0.45;
+  transform: scale(0.92);
+  transition: opacity 0.3s, transform 0.3s;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+.styles-card[data-on="true"] {
+  opacity: 1;
+  transform: none;
+}
+.styles-live {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  transform-origin: top left;
+  pointer-events: none;
+}
+
+/* ================= MacBook lyrics: Apple Music on a Mac, with the lyrics open =================
+   (.ps is the container the sizes are measured against, so the layout itself is on .mac-grid, inside it.) */
+.ps-mac {
+  background: #1c1c1e;
+  font-family: -apple-system, "SF Pro Display", "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+.mac-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 3cqh;
+  padding: 7cqh 6cqw 0;
+}
+.mac-close {
+  position: absolute;
+  left: 3cqw;
+  top: 1.6cqh;
+  z-index: 3;
+  display: grid;
+  width: 2.1rem;
+  height: 2.1rem;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.14);
+}
+.mac-side {
+  display: grid;
+  grid-template-columns: 22cqw minmax(0, 1fr);
+  align-items: center;
+  gap: 4cqw;
+  min-width: 0;
+}
+.mac-cover img {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  object-fit: cover;
+  box-shadow: 0 14px 40px rgb(0 0 0 / 0.45);
+  transition: transform 0.6s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.mac-cover[data-paused="true"] img {
+  transform: scale(0.9);
+}
+.mac-meta {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+  font-size: 16px;
+}
+.mac-keys {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.4rem;
+}
+.mac-vol {
+  display: none;
+}
+.mac-lyrics {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2cqh 0 45cqh;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 9%, #000 78%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 9%, #000 78%, transparent);
+}
+.mac-lyrics::-webkit-scrollbar {
+  display: none;
+}
+.mac-line {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0.42em 0;
+  text-align: left;
+  font-size: clamp(1.45rem, 7cqw, 2.9rem);
+  font-weight: 800;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  color: #fff;
+  opacity: 0.3;
+  transform: scale(0.94);
+  transform-origin: 0 50%;
+  transition:
+    opacity 0.45s,
+    filter 0.45s,
+    transform 0.6s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.mac-line[data-far="1"] {
+  filter: blur(0.8px);
+}
+.mac-line[data-far="2"] {
+  filter: blur(1.6px);
+}
+.mac-line[data-far="3"],
+.mac-line[data-far="4"] {
+  filter: blur(2.6px);
+}
+.mac-line[data-s="now"] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+.mac-line[data-s="plain"] {
+  opacity: 0.85;
+  transform: none;
+  font-size: clamp(1.15rem, 5cqw, 1.9rem);
+  cursor: default;
+}
+.mac-line[data-bg] {
+  font-size: clamp(1.05rem, 4.6cqw, 1.8rem);
+}
+.mac-line:not(:disabled):hover {
+  opacity: 0.85;
+  filter: none;
+}
+.mac-line .ps-words,
+.mac-line p {
+  margin: 0;
+  font: inherit;
+  text-align: left;
+}
+.mac-note {
+  padding-top: 12cqh;
+  font-size: clamp(1.2rem, 5cqw, 1.8rem);
+  font-weight: 700;
+  color: rgb(255 255 255 / 0.5);
+}
+:root[data-motion="reduced"] .mac-line,
+:root[data-perf="lite"] .mac-line {
+  filter: none !important;
+  transition: opacity 0.2s;
+}
+/* A wide player (a laptop): two columns, as on the Mac. */
+@container (min-width: 760px) {
+  .mac-grid {
+    grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 6cqw;
+    padding: 0 6cqw;
+  }
+  .mac-side {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    justify-items: center;
+    gap: 1.6rem;
+  }
+  .mac-cover {
+    width: min(100%, 52cqh);
+  }
+  .mac-cover img {
+    border-radius: 12px;
+  }
+  .mac-meta {
+    width: min(100%, 52cqh);
+    gap: 0.8rem;
+    font-size: 19px;
+  }
+  .mac-vol {
+    display: flex;
+  }
+  .mac-lyrics {
+    padding: 38cqh 0 50cqh;
+  }
+  .mac-line {
+    font-size: clamp(1.8rem, 3.7cqw, 3.3rem);
+  }
+}

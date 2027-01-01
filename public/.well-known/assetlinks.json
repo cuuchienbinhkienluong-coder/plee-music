@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.plee.music",
+      "sha256_cert_fingerprints": ["00:B1:F1:39:7F:8A:E4:4D:99:64:10:D5:F4:EF:C6:0E:A8:C6:FC:DD:E4:0B:A8:6C:B6:74:A5:12:45:C4:5D:36"]
+    }
+  }
+]
